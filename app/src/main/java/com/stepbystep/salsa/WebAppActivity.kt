@@ -4,13 +4,17 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.webkit.*
 import android.webkit.JavascriptInterface
 import android.widget.*
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.WindowCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
 
@@ -21,6 +25,8 @@ open class WebAppActivity : Activity() {
     protected lateinit var nativeMedia: NativeMedia
     private lateinit var nativeNetwork: NativeNetwork
     private var playerFullscreen = false
+    private var statusBackdrop = Color.rgb(33, 26, 43)
+    private var navigationBackdrop = Color.rgb(23, 18, 31)
     private var fullscreenView: View? = null
     private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -28,11 +34,33 @@ open class WebAppActivity : Activity() {
     private lateinit var downloads: NativeFileDelivery
     private val appUrl = "https://appassets.androidplatform.net/android-bootstrap.html"
 
+    private fun applySystemBarAppearance() {
+        frame.setBackgroundColor(if (playerFullscreen) Color.TRANSPARENT else navigationBackdrop)
+        frame.invalidate()
+        WindowCompat.getInsetsController(window, frame).apply {
+            isAppearanceLightStatusBars = !playerFullscreen && ColorUtils.calculateLuminance(statusBackdrop) > 0.179
+            isAppearanceLightNavigationBars = !playerFullscreen && ColorUtils.calculateLuminance(navigationBackdrop) > 0.179
+        }
+    }
+
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        window.statusBarColor = Color.rgb(23, 18, 31)
-        window.navigationBarColor = Color.rgb(23, 18, 31)
-        frame = android.widget.FrameLayout(this)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+        frame = object : FrameLayout(this) {
+            private val statusPaint = Paint()
+
+            override fun onDraw(canvas: Canvas) {
+                super.onDraw(canvas)
+                statusPaint.color = statusBackdrop
+                if (!playerFullscreen) {
+                    canvas.drawRect(0f, 0f, width.toFloat(), paddingTop.toFloat(), statusPaint)
+                }
+            }
+        }
+        applySystemBarAppearance()
         web = WebView(this)
         frame.addView(web, android.widget.FrameLayout.LayoutParams(-1, -1))
         setContentView(frame)
@@ -213,23 +241,25 @@ open class WebAppActivity : Activity() {
                 }
 
                 @JavascriptInterface
+                fun systemBarColors(status: Int, navigation: Int) {
+                    runOnUiThread {
+                        statusBackdrop = status or Color.BLACK
+                        navigationBackdrop = navigation or Color.BLACK
+                        applySystemBarAppearance()
+                    }
+                }
+
+                @JavascriptInterface
                 fun fullscreen(enabled: Boolean) {
                     runOnUiThread {
                         playerFullscreen = enabled
-                        window.statusBarColor = if (enabled) Color.TRANSPARENT else Color.rgb(23, 18, 31)
-                        window.navigationBarColor = if (enabled) Color.TRANSPARENT else Color.rgb(23, 18, 31)
-                        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = !enabled
-                        window.decorView.systemUiVisibility = if (enabled)
-                            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                            else 0
                         if (android.os.Build.VERSION.SDK_INT >= 30) {
                             window.insetsController?.apply {
                                 systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                                 show(android.view.WindowInsets.Type.systemBars())
-                                setSystemBarsAppearance(0, android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS)
                             }
                         }
+                        applySystemBarAppearance()
                         frame.requestApplyInsets()
                     }
                 }
