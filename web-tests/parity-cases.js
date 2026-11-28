@@ -220,7 +220,7 @@ export async function runParityCase(page, { root, fixture, native = false, scena
   assert(await page.locator('.card-menu button').evaluateAll(nodes=>nodes.every(b=>{const r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;})),'A figure menu action is obscured');
   await page.getByRole('button',{name:'Bearbeiten',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#editor').open);await page.locator('#editorBack').click();await page.waitForFunction(()=>!document.querySelector('#editor').open);
   for(const size of [{width:844,height:390},{width:390,height:500}]){
-   await page.setViewportSize(size);await page.evaluate(()=>window.scrollTo(0,600));await frame();
+   await page.setViewportSize(size);await page.evaluate(()=>{(document.getElementById('figureScroll')??document.scrollingElement).scrollTop=600;});await frame();
    const filter=await page.locator('.overview-filters').boundingBox(),nav=await page.locator('body>.bottom-nav').boundingBox();
    assert(nav.y-filter.y-filter.height>=100,'Fixed rows leave less than 100 pixels for figures');
    assert(await page.getByRole('button',{name:'Suche öffnen'}).isVisible(),'Search control disappeared in a short window');
