@@ -13,7 +13,7 @@ Die verteilten APKs verwenden dieselbe Signatur, damit Android sie als Updates i
 ## App nutzen
 
 - **Figuren verwalten.** Speichere mehrere Videos je Figur und organisiere deine Sammlung mit Beschreibungen, Tags und Lernständen. Neue Videos kannst du beim Import in der Vorschau prüfen.
-- **Offline üben.** Der Lernplayer bietet Videowahl, Wiedergabetempo von 0,25× bis 1×, 5-Sekunden-Sprünge, Fit/Crop und eine A–B-Schleife. Eigene und heruntergeladene Figuren findest du unter **Figuren**.
+- **Offline üben.** Der Lernplayer bietet Videowahl, Wiedergabetempo von 0,25× bis 1×, Zeitleiste, 5-Sekunden-Sprünge, Fit/Crop und eine A–B-Schleife. Eigene und heruntergeladene Figuren findest du unter **Figuren**.
 - **Cloud-Bibliotheken nutzen.** Öffentliche Bibliotheken sind ohne Konto zugänglich, private nach Freigabe. Einzelne Figuren oder ganze Bibliotheken lassen sich lokal verfügbar machen. Eine Cloud-Figur hat einen aktuellen Inhalt, den mehrere Bibliotheken referenzieren können.
 - **Speichern, teilen und sichern.** Verwende den App-Speicher oder einen verbundenen Geräteordner. Über das Android-Teilen-Menü kann die App Videos und Figuren-ZIPs empfangen. Figuren-ZIPs sind mit den PWAs kompatibel. Vollständige Backups sichern zusätzlich die persönlichen Lernstände.
 
@@ -48,4 +48,5 @@ Die GitHub Actions Secrets `STEPBYSTEP_SIGNING_KEYSTORE_BASE64` und `STEPBYSTEP_
 ## Weitere Varianten
 
 - [Cloud-PWA für Browser und Startbildschirm](https://github.com/rodriges17/StepByStepCloudPWA)
-- [Lokale PWA ohne Cloud-Speicher und native iPhone-App](https://github.com/rodriges17/StepByStepCloudIOS)
+- [Lokale PWA ohne Cloud-Speicher](https://github.com/rodriges17/StepByStepLocalPWA)
+- [Native iPhone-App](https://github.com/rodriges17/StepByStepCloudIOS)
