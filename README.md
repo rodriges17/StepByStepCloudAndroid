@@ -2,13 +2,7 @@
 
 **Deine Schritte. Dein Tempo.** Speichere Tanzfiguren mit eigenen Videos, Beschreibungen und Tags. Die Android-App ab **Android 8 (API 26)** kann lokal gespeicherte Figuren offline abspielen und auf Cloud-Bibliotheken zugreifen.
 
-## APK installieren
-
-1. Öffne den [Workflow Android APK](https://github.com/rodriges17/StepByStepCloudAndroid/actions/workflows/android-apk.yml) und wähle einen erfolgreichen Lauf auf `main`.
-2. Lade unter **Artifacts** das Archiv **StepByStep-Android-debug-apk** herunter. Für den Download kann eine GitHub-Anmeldung nötig sein. Die APK-Artefakte sind 30 Tage verfügbar.
-3. Entpacke das Archiv und öffne `app-debug.apk` auf deinem Android-Gerät. Android kann dich auffordern, die Installation aus dieser Quelle zu erlauben.
-
-Die verteilten APKs verwenden dieselbe Signatur, damit Android sie als Updates installieren kann.
+**[Android-App installieren und aktualisieren](https://rodriges17.github.io/StepByStepCloudPWA/anleitungen/android.html)** · **[Nutzeranleitungen](https://rodriges17.github.io/StepByStepCloudPWA/anleitungen/)**
 
 ## App nutzen
 
@@ -17,7 +11,7 @@ Die verteilten APKs verwenden dieselbe Signatur, damit Android sie als Updates i
 - **Cloud-Bibliotheken nutzen.** Öffentliche Bibliotheken sind ohne Konto zugänglich, private nach Freigabe. Einzelne Figuren oder ganze Bibliotheken lassen sich lokal verfügbar machen. Eine Cloud-Figur hat einen aktuellen Inhalt, den mehrere Bibliotheken referenzieren können.
 - **Speichern, teilen und sichern.** Verwende den App-Speicher oder einen verbundenen Geräteordner. Über das Android-Teilen-Menü kann die App Videos und Figuren-ZIPs empfangen. Figuren-ZIPs sind mit den PWAs kompatibel. Vollständige Backups sichern zusätzlich die persönlichen Lernstände.
 
-[Bibliotheken teilen](https://rodriges17.github.io/StepByStepCloudPWA/anleitungen/teilen.html) · [Personen und Zugriff verwalten](https://rodriges17.github.io/StepByStepCloudPWA/anleitungen/benutzerverwaltung.html)
+[Figuren anlegen und üben](https://rodriges17.github.io/StepByStepCloudPWA/anleitungen/ueben.html) · [Speicher und Backup](https://rodriges17.github.io/StepByStepCloudPWA/anleitungen/speicher.html) · [Bibliotheken teilen](https://rodriges17.github.io/StepByStepCloudPWA/anleitungen/teilen.html) · [Anmeldung und Zugriff](https://rodriges17.github.io/StepByStepCloudPWA/anleitungen/benutzerverwaltung.html)
 
 ## Entwicklung
 
