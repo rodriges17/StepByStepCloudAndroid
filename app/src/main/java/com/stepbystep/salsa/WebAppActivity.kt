@@ -60,10 +60,10 @@ open class WebAppActivity : Activity() {
                 }
             }
         }
-        applySystemBarAppearance()
         web = WebView(this)
         frame.addView(web, android.widget.FrameLayout.LayoutParams(-1, -1))
         setContentView(frame)
+        applySystemBarAppearance()
         frame.setOnApplyWindowInsetsListener { view, insets ->
             if (playerFullscreen) view.setPadding(0, 0, 0, 0)
             else view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
