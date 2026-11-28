@@ -2,12 +2,11 @@
   if(!window.AndroidPlatform)return;
   window.stepNativePlayer={insets(values){for(const side of ['top','left','right','bottom'])document.documentElement.style.setProperty(`--player-safe-${side}`,`${Math.max(0,Number(values[side])||0)}px`);},setFullscreen(enabled){AndroidPlatform.fullscreen(enabled);},reset(){AndroidPlatform.fullscreen(false);AndroidPlatform.rotate(false);}};
   addEventListener('DOMContentLoaded',()=>{
-    for(const [selector,variable] of [['.overview > .heading','--brand-header-height'],['.page-intro','--overview-intro-height'],['.overview-filters','--overview-filters-height']]){
-      const row=document.querySelector(selector);if(!row)continue;
-      const measure=()=>document.documentElement.style.setProperty(variable,`${row.getBoundingClientRect().height}px`);
-      new ResizeObserver(measure).observe(row);measure();
-    }
     const root = document.documentElement;
+    const heading = document.querySelector('.overview > .heading');
+    const measureHeading = () => root.style.setProperty('--brand-header-height', `${heading.getBoundingClientRect().height}px`);
+    new ResizeObserver(measureHeading).observe(heading);
+    measureHeading();
     const player = document.getElementById('playerScreen');
     const screens = [...document.querySelectorAll('dialog.screen-dialog'), player];
     const opaqueRgb = element => {

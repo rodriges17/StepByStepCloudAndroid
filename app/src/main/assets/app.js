@@ -63,10 +63,9 @@ function confirmAction({ title, message = '', ok = 'Bestätigen', cancel = 'Abbr
 }
 function placeFigureMenu(menu, anchor) {
   const margin = 8;
-  const header = document.querySelector('.overview-filters')?.getBoundingClientRect();
-  const footer = document.querySelector('body > .bottom-nav')?.getBoundingClientRect();
-  const top = Math.max(margin, (header?.bottom ?? 0) + margin);
-  const bottom = Math.min(window.innerHeight, footer?.top ?? window.innerHeight) - margin;
+  const listBounds = $('figureScroll').getBoundingClientRect();
+  const top = Math.max(margin, listBounds.top + margin);
+  const bottom = Math.min(window.innerHeight, listBounds.bottom) - margin;
   menu.style.maxHeight = `${Math.max(44, bottom - top)}px`;
   const size = menu.getBoundingClientRect();
   const trigger = anchor.getBoundingClientRect();
@@ -76,7 +75,10 @@ function placeFigureMenu(menu, anchor) {
   menu.style.left = `${Math.max(margin, Math.min(trigger.right - size.width, window.innerWidth - size.width - margin))}px`;
   menu.style.right = 'auto';
 }
-window.addEventListener('scroll', () => closeMenus(), { passive: true });
+let menuScrollTop;
+$('figureScroll').addEventListener('scroll', event => {
+  if (event.currentTarget.scrollTop !== menuScrollTop) closeMenus();
+}, { passive: true });
 window.addEventListener('resize', () => closeMenus());
 addEventListener('cloud-session-changed', () => closeMenus());
 function closeMenus() { document.querySelectorAll('.card-menu').forEach(n => n.remove()); document.querySelectorAll('.card-options').forEach(n => n.setAttribute('aria-expanded', 'false')); }
@@ -119,6 +121,7 @@ function renderOverview() {
         if (accepted) { try { await deleteFigure(figure); changed(); await refresh(); toast('Figur gelöscht.'); } catch (error) { toast(storageMessage(error)); await refresh(); } }
       }, 'danger'));
       if (figure.storageFolder || folderSupported()) menu.append(button(figure.storageFolder ? 'In App-Speicher übertragen' : 'In Geräteordner übertragen', () => { closeMenus(); moveFigure(figure); }));
+      menuScrollTop = $('figureScroll').scrollTop;
       card.append(menu);
       placeFigureMenu(menu, options);
     }
@@ -781,7 +784,7 @@ document.querySelectorAll('[data-nav]').forEach(nav => {
     if (nav.closest('#infoDialog')) { if (deviceBusy) return; if (nav.dataset.nav === 'figures' && $('cloudDialog').open) { await closeCloud(); if ($('cloudDialog').open) return; } $('infoDialog').close(); }
     if (learning) { await new Promise(resolve => { window.addEventListener('popstate', resolve, { once: true }); history.back(); }); }
     if (nav.dataset.nav === 'cloud') openCloud();
-    else { window.scrollTo({ top: 0 }); focusFiguresNavigation(); }
+    else { $('figureScroll').scrollTop = 0; focusFiguresNavigation(); }
   };
 });
 async function chooseCloudImport({ title, fingerprint, revisionIds, figureId }) {

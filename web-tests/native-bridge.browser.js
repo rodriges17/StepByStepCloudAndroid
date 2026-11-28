@@ -177,13 +177,21 @@ test('Android figures open the search focused and clear it with the close button
  } finally { await context.close(); }
 });
 
-test('Android header stays visible while scrolling and compact navigation meets the viewport bottom',async()=>{
+test('only the Android figure list scrolls between the fixed toolbar and navigation',async()=>{
  const {page,context}=await setup();try{
  await page.setViewportSize({width:390,height:844});
  await page.evaluate(()=>{const list=document.querySelector('#figureList');for(let i=0;i<25;i++){const card=document.createElement('article');card.className='figure-card';card.textContent='Figur '+i;card.style.minHeight='100px';list.append(card);}});
  const before=await page.locator('.overview > .heading').boundingBox();
- await page.evaluate(()=>window.scrollTo(0,800));
- await page.waitForTimeout(100);
+ const list=page.locator('#figureScroll');
+ const toolbar=page.locator('.list-toolbar');
+ const toolbarBefore=await toolbar.boundingBox();
+ const listBounds=await list.boundingBox();
+ await page.mouse.move(listBounds.x+listBounds.width/2,listBounds.y+listBounds.height/2);
+ await page.mouse.wheel(0,800);
+ await page.waitForFunction(()=>document.getElementById('figureScroll').scrollTop>100);
+ assert.equal(await page.evaluate(()=>window.scrollY),0);
+ assert.deepEqual(await toolbar.boundingBox(),toolbarBefore);
+ assert.ok(listBounds.y>=toolbarBefore.y+toolbarBefore.height);
  const header=await page.locator('.overview > .heading').boundingBox();
  const intro=await page.locator('.page-intro').boundingBox();
  const nav=await page.locator('body > .bottom-nav').boundingBox();
@@ -192,6 +200,7 @@ test('Android header stays visible while scrolling and compact navigation meets 
  assert.equal(await page.getByRole('button',{name:'Suche öffnen'}).isVisible(),true);
  assert.equal(header.y,0);assert.equal(header.height,before.height);
  assert.ok(Math.abs(intro.y-header.height)<1,'heading rows must not overlap');
+ assert.equal(listBounds.y+listBounds.height,nav.y);
  assert.equal(nav.y+nav.height,844);assert.ok(nav.height<=60,'navigation should be compact');
  await page.setViewportSize({width:844,height:390});
  await page.waitForTimeout(100);
@@ -205,7 +214,7 @@ test('last figure menu opens above its trigger and keeps every action above the 
  await page.setViewportSize({width:390,height:844});
  await create(page,'Unterste Figur');
  await page.evaluate(()=>AndroidAppUI.show('overview'));
- await page.evaluate(()=>{const card=document.querySelector('.figure-card');card.style.marginTop='600px';window.scrollTo(0,document.body.scrollHeight);});
+ await page.evaluate(()=>{const card=document.querySelector('.figure-card');card.style.marginTop='600px';const list=document.getElementById('figureScroll');list.scrollTop=list.scrollHeight;});
  await page.locator('.card-options').click();
  const menu=await page.locator('.card-menu').boundingBox();
  const trigger=await page.locator('.card-options').boundingBox();
