@@ -312,6 +312,11 @@ test('native Android storage uses an information status without a browser permis
  await page.evaluate(()=>{window.persistCalls=0;Object.defineProperty(navigator.storage,'persist',{value:async()=>{window.persistCalls++;return false;},configurable:true});});
  await page.locator('#infoButton').click();await page.waitForFunction(()=>document.querySelector('#persistenceResult').textContent.includes('Keine zusätzliche Speicherfreigabe erforderlich'));
  assert.equal(await page.locator('#persistStorage').isVisible(),false);assert.match(await page.locator('#storageDetails').textContent(),/privaten Android-App-Speicher/);assert.equal(await page.evaluate(()=>persistCalls),0);
+ const settings = page.locator('#infoDialog');
+ const offlineHelp = settings.getByText('Android-App und Offline-Nutzung', {exact:true});
+ await offlineHelp.click();
+ assert.match(await settings.locator('#offlineDetails').innerText(), /Videos aus dem App-Speicher kannst du offline abspielen/);
+ assert.equal(await settings.getByText('iPhone und iPad', {exact:false}).count(), 0);
  }finally{await context.close();}
 });
 

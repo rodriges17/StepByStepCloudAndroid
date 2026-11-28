@@ -8,7 +8,6 @@
       new ResizeObserver(measure).observe(row);measure();
     }
     document.documentElement.dataset.offlineStatus='ready';
-    document.getElementById('offlineDetails').textContent='Die Oberfläche ist im APK enthalten und startet ohne Internet. Cloud-Funktionen benötigen Internet.';
     const version=typeof AndroidPlatform.versionName==='function'?AndroidPlatform.versionName():'';
     document.getElementById('appVersion').textContent=`Step by Step · Android${version?' '+version:''}`;
     document.querySelector('#persistStorage').hidden=true;
