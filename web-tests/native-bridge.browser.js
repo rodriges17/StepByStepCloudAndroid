@@ -936,7 +936,7 @@ test('fullscreen uses only video and the first Back preserves playback state in 
  }finally{await context.close();}
 });
 
-test('fullscreen swipe reveals overlays, tap controls playback, and inactivity hides them without moving video',async()=>{
+test('fullscreen swipe reveals controls and video taps show playback buttons without moving video',async()=>{
  const {page,context}=await setup();try{
   await page.setViewportSize({width:390,height:844});
   const f=await create(page,'Gesten');await page.evaluate(()=>AndroidAppUI.show('overview'));
@@ -947,17 +947,22 @@ test('fullscreen swipe reveals overlays, tap controls playback, and inactivity h
   await page.mouse.move(190,570);await page.mouse.down();await page.mouse.move(190,390,{steps:6});await page.mouse.up();
   assert.equal(await page.locator('#playerScreen .screen-header').evaluate(n=>n.inert),false);
   assert.deepEqual(await page.locator('#videoStage').boundingBox(),before);
+  await page.locator('#speed').selectOption('0.25');
   await page.locator('#playPause').click();await page.waitForFunction(()=>!document.querySelector('#learningVideo').paused);
   await page.clock.fastForward(4100);
   assert.equal(await page.locator('#playerScreen .screen-header').evaluate(n=>n.inert),true);
-  await page.mouse.click(190,350);assert.equal(await page.locator('#learningVideo').evaluate(v=>v.paused),true);
+  await page.mouse.click(190,350);await page.clock.fastForward(350);
+  await page.locator('#videoStage .timeline').waitFor({state:'visible'});
+  assert.equal(await page.locator('#learningVideo').evaluate(v=>v.paused),false);
+  await page.getByRole('button',{name:'Video pausieren',exact:true}).click();
+  assert.equal(await page.locator('#learningVideo').evaluate(v=>v.paused),true);
   await page.keyboard.press('ArrowUp');assert.equal(await page.locator('#playerScreen .screen-header').evaluate(n=>n.inert),false);
   await page.clock.fastForward(6000);assert.equal(await page.locator('#playerScreen .screen-header').evaluate(n=>n.inert),false);
   await page.keyboard.press('ArrowDown');assert.equal(await page.locator('#playerScreen .screen-header').evaluate(n=>n.inert),true);
  }finally{await context.close();}
 });
 
-test('video taps distinguish pause feedback, hidden play and double-tap seeking',async()=>{
+test('video taps toggle the timeline and rapid taps accumulate seek feedback',async()=>{
  const {page,context}=await setup();try{
   const f=await create(page,'Neue Videogesten');await page.evaluate(()=>AndroidAppUI.show('overview'));
   await page.locator(`[data-figure-id="${f.id}"] .card-main`).click();
@@ -965,19 +970,19 @@ test('video taps distinguish pause feedback, hidden play and double-tap seeking'
   await page.clock.install();
   const stage=page.locator('#videoStage'), play=page.getByRole('button',{name:'Video starten',exact:true});
   await play.waitFor({timeout:1500});
-  const b=await stage.boundingBox(),left={x:b.x+b.width*.15,y:b.y+b.height*.5};
+  const b=await stage.boundingBox(),left={x:b.x+b.width*.15,y:b.y+b.height*.25};
+  const timeline=stage.locator('.timeline');
   await page.mouse.click(left.x,left.y);await page.clock.fastForward(350);
-  assert.equal(await play.isVisible(),false);
+  assert.equal(await timeline.isVisible(),true);
+  await page.mouse.dblclick(left.x,left.y,{delay:80});
+  assert.equal(await page.locator('.player-seek-feedback').innerText(),'◀◀ 10 s');
   await page.mouse.click(left.x,left.y);await page.clock.fastForward(350);
-  assert.equal(await play.isVisible(),true);
-  await page.mouse.dblclick(left.x,left.y,{delay:80});await page.clock.fastForward(350);
+  assert.equal(await page.locator('.player-seek-feedback').innerText(),'◀◀ 15 s');
   assert.ok(await page.locator('#learningVideo').evaluate(v=>v.currentTime<.05&&v.paused));
-  assert.match(await page.locator('.player-seek-feedback').innerText(),/5 s/);
-  await play.click();await page.waitForFunction(()=>!document.querySelector('#learningVideo').paused);
-  await page.mouse.click(b.x+b.width*.5,b.y+b.height*.3);
-  assert.equal(await page.locator('#learningVideo').evaluate(v=>v.paused),true);
-  await page.locator('.player-pause-feedback').waitFor({state:'visible',timeout:1000});
-  await page.clock.fastForward(700);assert.equal(await play.isVisible(),true);
+  assert.equal(await timeline.isVisible(),true);
+  await page.mouse.click(left.x,left.y);await page.clock.fastForward(350);
+  assert.equal(await timeline.isVisible(),false);
+  assert.equal(await play.isVisible(),false);
  }finally{await context.close();}
 });
 
