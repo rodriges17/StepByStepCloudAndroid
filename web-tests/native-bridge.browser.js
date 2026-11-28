@@ -158,6 +158,25 @@ test('Android back closes the focused backup dialog before its underlying settin
  }finally{await context.close();}
 });
 
+test('Android figures open the search focused and clear it with the close button', async () => {
+ const {page,context}=await setup();
+ try {
+  await page.goto(origin+'/assets/index.html');
+  await page.waitForFunction(()=>window.nativeReady);
+  await create(page,'Drehung');
+  await page.evaluate(()=>AndroidAppUI.show('overview'));
+  const search=page.getByRole('searchbox',{name:'Figur suchen'});
+  assert.equal(await search.isVisible(),false);
+  await page.getByRole('button',{name:'Suche öffnen'}).click();
+  assert.equal(await search.evaluate(input=>document.activeElement===input),true);
+  await search.fill('keine Treffer');
+  assert.equal(await page.locator('.figure-card').count(),0);
+  await page.getByRole('button',{name:'Suche schliessen'}).click();
+  assert.equal(await search.isVisible(),false);
+  assert.equal(await page.locator('.figure-card').count(),1);
+ } finally { await context.close(); }
+});
+
 test('Android header stays visible while scrolling and compact navigation meets the viewport bottom',async()=>{
  const {page,context}=await setup();try{
  await page.setViewportSize({width:390,height:844});
@@ -170,7 +189,7 @@ test('Android header stays visible while scrolling and compact navigation meets 
  const nav=await page.locator('body > .bottom-nav').boundingBox();
  const filters=await page.locator('.overview-filters').boundingBox();
  assert.ok(Math.abs(filters.y-intro.y-intro.height)<1,'search and filter row must stay below the intro');
- assert.equal(await page.locator('#search').isVisible(),true);
+ assert.equal(await page.getByRole('button',{name:'Suche öffnen'}).isVisible(),true);
  assert.equal(header.y,0);assert.equal(header.height,before.height);
  assert.ok(Math.abs(intro.y-header.height)<1,'heading rows must not overlap');
  assert.equal(nav.y+nav.height,844);assert.ok(nav.height<=60,'navigation should be compact');
@@ -504,6 +523,7 @@ test('Android startup shows cached figures and refreshes the catalog and checks 
   assert.equal(await page.locator('.figure-card').count(),2);
   assert.doesNotMatch(await page.locator(`[data-figure-id="${copy.id}"]`).innerText(),/wird geprüft/);
   assert.equal(await page.evaluate(()=>fileCalls.filter(c=>c.op==='stat'&&c.path.includes('/media/')).length),0);
+  await page.getByRole('button',{name:'Suche öffnen'}).click();
   await page.locator('#search').fill('App Figur');assert.equal(await page.locator('.figure-card').count(),2);
   await page.evaluate(()=>{window.holdLibraryReads=false;window.pendingLibraryReads.splice(0).forEach(resolve=>resolve());});
   await page.waitForFunction(id=>document.querySelector(`[data-figure-id="${id}"]`)?.textContent.includes('App Figur aktualisiert'),copy.id);
@@ -628,6 +648,7 @@ test('Android opens saved figures before obsolete shell cache deletion finishes'
   await page.goto(origin+'/android-bootstrap.html');await page.waitForURL(origin+'/assets/index.html');
   await page.waitForFunction(()=>window.nativeReady&&window.pendingShellCleanup.length>0);
   assert.equal(await page.locator(`[data-figure-id="${figure.id}"]`).count(),1);
+  await page.getByRole('button',{name:'Suche öffnen'}).click();
   await page.locator('#search').fill('keine Treffer');assert.equal(await page.locator('.figure-card').count(),0);
   await page.evaluate(()=>{localStorage.removeItem('hold-shell-cleanup');window.pendingShellCleanup.splice(0).forEach(resolve=>resolve());});
   await page.waitForFunction(async()=>!(await caches.keys()).includes('salsa-trainer:/assets/:obsolete-shell'));
