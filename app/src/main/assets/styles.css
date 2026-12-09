@@ -686,3 +686,11 @@ body.playing-screen .bottom-nav{display:none}
 .player-video-option-copy{flex:1;min-width:0;display:grid;gap:5px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .player-video-option-copy small{font-size:11px;color:var(--muted)}
 .player-video-check{flex:0 0 20px;width:20px;color:var(--lavender);text-align:center}
+
+.overview.is-searching > .heading,
+.overview.is-searching > .page-intro,
+.overview.is-searching > #updateNotice,
+.overview.is-searching + .bottom-nav,
+.overview.is-searching #openFigureSearch { display: none; }
+.overview.is-searching > .overview-filters { padding-top: calc(8px + env(safe-area-inset-top)); }
+.overview.is-searching .figure-search { margin-top: 0; }
