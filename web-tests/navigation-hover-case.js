@@ -21,10 +21,13 @@ export async function runNavigationHoverCase(page, { root, native = false, cloud
  const background=await trigger.evaluate(e=>getComputedStyle(e).backgroundColor);
  const search=page.locator('#search');
  await page.getByRole('button',{name:'Suche öffnen'}).tap();
+ await search.fill('Drehung');
+ assert(await trigger.isHidden(),'App navigation remained visible in compact search');
+ await page.locator('#closeFigureSearch').tap();
+ await trigger.waitFor({state:'visible'});
+ assert(await search.inputValue()==='','Closing compact search retained the query');
  await page.evaluate(()=>{window.searchReturnFocuses=0;document.querySelector('#search').addEventListener('focus',()=>window.searchReturnFocuses++);});
  for(const way of cloud?['header','footer','system']:['settings']){
-  await search.tap();await search.fill('Drehung');
-  await page.evaluate(()=>{window.searchReturnFocuses=0;});
   if(cloud){
    await trigger.tap();await page.waitForFunction(()=>document.querySelector('#cloudDialog').open&&!document.querySelector('#cloudBack').disabled);
    if(way==='header')await page.locator('#cloudBack').tap();
@@ -36,7 +39,7 @@ export async function runNavigationHoverCase(page, { root, native = false, cloud
    await page.locator('#infoButton').tap();await page.locator('#closeInfoTop').tap();
   }
   assert(await page.evaluate(()=>document.activeElement!==document.querySelector('#search')&&window.searchReturnFocuses===0),'Returning restored focus to search and reopened the keyboard');
-  assert(await search.inputValue()==='Drehung','Navigation changed the existing search filter');
+  assert(await search.isHidden(),'Returning opened compact search');
   await homeFigures.tap();
   assert(await page.evaluate(()=>document.activeElement!==document.querySelector('#search')&&window.searchReturnFocuses===0),'The Figures navigation button focused search');
   // Force the hover state retained by touch browsers after a dialog restores
