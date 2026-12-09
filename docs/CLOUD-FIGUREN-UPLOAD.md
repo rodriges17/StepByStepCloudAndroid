@@ -10,4 +10,4 @@ Bibliothekszuordnung und lokale Herkunft sind unabhängige Nacharbeiten: Ihre Fe
 
 Prüfungen: gemeinsamer Modultest für kontrollierte Verzögerungen und Teilfehler, SQL-Vertrag für Ergebnisdaten und Zugriffsrechte sowie gezielte Prüfungen der aktiven Oberflächen. Legacy-Bridge-Tests allein ersetzen keine Prüfung des tatsächlich verwendeten Upload-Bildschirms.
 
-Umsetzung von SalsaAppCloud #12–#16. Die Migration für Upload-Ergebnisse muss vor Auslieferung des neuen Clients eingespielt werden.
+Das Backend für diesen Ablauf enthält die Migrationen `upload_outcomes` und `upload_outcome_content` im [Cloud-PWA-Repository](https://github.com/rodriges17/StepByStepCloudPWA/tree/main/supabase/migrations).

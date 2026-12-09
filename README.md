@@ -6,7 +6,7 @@
 
 ## App nutzen
 
-- **Figuren verwalten.** Speichere mehrere Videos je Figur und organisiere deine Sammlung mit Beschreibungen, Tags und Lernständen. Neue Videos kannst du beim Import in der Vorschau prüfen.
+- **Figuren verwalten.** Speichere mehrere Videos je Figur und organisiere deine Sammlung mit Beschreibungen, Tags und Lernständen. Die Freitextsuche durchsucht Figurentitel. Tags und Lernstände haben eigene Filter. Neue Videos kannst du beim Import in der Vorschau prüfen.
 - **Offline üben.** Der Lernplayer bietet Videowahl, Wiedergabetempo von 0,25× bis 1×, Zeitleiste, 5-Sekunden-Sprünge, Fit/Crop und eine A–B-Schleife. Eigene und heruntergeladene Figuren findest du unter **Figuren**.
 - **Cloud-Bibliotheken nutzen.** Öffentliche Bibliotheken sind ohne Konto zugänglich, private nach Freigabe. Einzelne Figuren oder ganze Bibliotheken lassen sich lokal verfügbar machen. Eine Cloud-Figur hat einen aktuellen Inhalt, den mehrere Bibliotheken referenzieren können.
 - **Speichern, teilen und sichern.** Verwende den App-Speicher oder einen verbundenen Geräteordner. Über das Android-Teilen-Menü kann die App Videos und Figuren-ZIPs empfangen. Figuren-ZIPs sind mit den PWAs kompatibel. Vollständige Backups sichern zusätzlich die persönlichen Lernstände.
@@ -35,6 +35,7 @@ Der [APK-Workflow](.github/workflows/android-apk.yml) führt JavaScript-, Bridge
 
 Die GitHub Actions Secrets `STEPBYSTEP_SIGNING_KEYSTORE_BASE64` und `STEPBYSTEP_SIGNING_PASSWORD` enthalten den privaten PKCS12-Keystore mit Alias `stepbystep` und das zugehörige Passwort. Die Actions-Variable `STEPBYSTEP_SIGNING_CERT_SHA256` enthält den Fingerabdruck des öffentlichen Signierzertifikats.
 
+- [Cloud-Speicher und Bibliotheken](docs/CLOUD-SPEICHER.md)
 - [Android-Teilen-Empfang](docs/NATIVE-EINGEHENDE-UEBERGABE.md)
 - [Speichern und Teilen unter Android](docs/NATIVE-DATEIUEBERGABE.md)
 - [Geräteordner-Schreibvorgänge](docs/NATIVE-ORDNERSCHREIBEN.md)

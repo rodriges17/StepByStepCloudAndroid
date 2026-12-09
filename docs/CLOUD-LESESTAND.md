@@ -1,4 +1,4 @@
-# Cloud-Lesestand (Kandidat 2)
+# Cloud-Lesestand
 
 `cloud-read-state.js` bündelt Anmeldung abschließen, kontogebundene Snapshots, Frische, zusammengeführte Abrufe, Berechtigungsinvalidierung und zeitversetzte Bereinigung. Das Interface `open`, `cached`, `refresh`, `maintain` ist zugleich Testoberfläche. Transport/Anmeldung und IndexedDB sind Adapter; DOM, Navigation und Schutz offener Formulare bleiben in `cloud.js`. Dies schafft Locality für Ladefehler und Leverage für PWA und Android, die denselben Modultext verwenden.
 

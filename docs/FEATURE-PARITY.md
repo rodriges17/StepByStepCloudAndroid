@@ -4,12 +4,12 @@ Die Cloud-PWA in Chrome und die Android-App verwenden dieselben Module für Clou
 
 | Bereich | Verhalten in beiden Varianten |
 |---|---|
-| Figuren | Suchen, Status-/Tagfilter, Sortieren, Anlegen, Bearbeiten, Löschen |
+| Figuren | Titelsuche, Lernstand- und Tagfilter, Sortieren, Anlegen, Bearbeiten und Löschen |
 | Import | Mehrere Videos, bestätigte Vorschau, Austausch per Figuren-ZIP |
 | Speicherung | App-Speicher, Geräteordner, geprüfte Übertragung, Wiederverbindung, Backups und Wiederherstellung |
-| Player | Videoauswahl, Fit/Crop, 0,25/0,5/0,75/1×, Loop, A–B, 5 Sekunden zurück, Hoch-/Querformat, Vollbild |
-| Cloud | Eigene Figuren und Bibliotheken getrennt; persönliche Anmeldung, Upload/Versionen, Freigaben, Zuordnung, Verwaltung gemäß Berechtigungen |
-| Cloud-Download | Neueste/ältere Version, Videoauswahl, lokale Vorschau, Ersetzen/neue Kopie/Abbrechen; erneute Übernahme bleibt auch nach lokalem Dateiverlust möglich |
+| Lernplayer | Videowahl, Fit/Crop, Wiedergabetempo von 0,25× bis 1×, A–B-Schleife, Zeitleiste, 5-Sekunden-Sprünge, Hoch-/Querformat und Vollbild |
+| Cloud | Eigene Figuren und Bibliotheken, persönliche Anmeldung, Upload des aktuellen Figureninhalts, Freigaben und Verwaltung nach Berechtigung |
+| Cloud-Download | Aktuellen Figureninhalt einzeln oder bibliotheksweise lokal verfügbar machen. Bei lokalen Änderungen kann man ersetzen, eine neue Kopie erstellen oder abbrechen. |
 | Oberfläche | Gleiche Markenheader, Filter, Karten und Dialoge; erreichbare Menüs; kompakte feste Bereiche bei geringer Fensterhöhe |
 
 ## Bewusste Plattformunterschiede
