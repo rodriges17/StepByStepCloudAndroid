@@ -2,16 +2,28 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanTags, timeLabel, filterFigures, ABLoop, validateDraft } from '../app/src/main/assets/logic.js';
 
-test('search includes descriptions and tags, combines filters and sorts learning progression', () => {
+test('search combines filters and sorts learning progression', () => {
   const figures = [
     { title: 'Ocho', description: 'Drehung', status: 'Am Üben', tags: ['Anfänger'], createdAt: 2 },
     { title: 'Caracol', description: '', status: 'Sitzt', tags: ['Drehung'], createdAt: 3 },
     { title: 'Sombrero', description: '', status: 'Neu', tags: [], createdAt: 1 }
   ];
-  assert.deepEqual(filterFigures(figures, { query: 'DREHUNG' }).map(f => f.title), ['Caracol', 'Ocho']);
-  assert.deepEqual(filterFigures(figures, { query: 'anfänger', status: 'Am Üben', tag: 'Anfänger' }).map(f => f.title), ['Ocho']);
+  assert.deepEqual(filterFigures(figures, { query: 'CH', status: 'Am Üben', tag: 'Anfänger' }).map(f => f.title), ['Ocho']);
   assert.deepEqual(filterFigures(figures, { sort: 'status' }).map(f => f.title), ['Sombrero', 'Ocho', 'Caracol']);
   assert.deepEqual(filterFigures(figures, { sort: 'name' }).map(f => f.title), ['Caracol', 'Ocho', 'Sombrero']);
+});
+test('figure search matches only titles and combines with tag and learning status filters', () => {
+  const figures = [
+    { title: 'Triplettes', description: '', tags: ['Salsa', 'Pasito'], status: 'Am Üben', createdAt: 4 },
+    { title: 'Styling Schultern + Hüften', description: 'Mit Schulterbewegung', tags: ['Salsa', 'Pasito'], status: 'Am Üben', createdAt: 3 },
+    { title: 'Italiana', description: '', tags: ['Salsa', 'Figur'], status: 'Am Üben', createdAt: 2 },
+    { title: 'Sombrero mit Mambo', description: '', tags: ['Salsa', 'Figur'], status: 'Am Üben', createdAt: 1 },
+    { title: 'Mit Drehung', description: '', tags: ['Salsa'], status: 'Neu', createdAt: 0 },
+  ];
+  assert.deepEqual(filterFigures(figures, { query: ' IT ', tag: 'Salsa', status: 'Am Üben' }).map(figure => figure.title),
+    ['Italiana', 'Sombrero mit Mambo']);
+  assert.deepEqual(filterFigures(figures, { tag: 'Pasito', status: 'Am Üben' }).map(figure => figure.title),
+    ['Triplettes', 'Styling Schultern + Hüften']);
 });
 test('tag parsing and duration labels handle empty, duplicate and invalid values', () => {
   assert.deepEqual(cleanTags(' neu, Drehung, neu, , '), ['neu', 'Drehung']);

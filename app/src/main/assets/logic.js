@@ -3,7 +3,7 @@ export function cleanTags(value) { return [...new Set(value.split(',').map(s => 
 export function timeLabel(value) { const n = Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0; return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; }
 export function filterFigures(figures, { query = '', status = '', tag = '', sort = 'newest' } = {}) {
   const search = query.trim().toLocaleLowerCase('de');
-  return figures.filter(f => (!status || f.status === status) && (!tag || f.tags.includes(tag)) && (!search || [f.title, f.description, ...f.tags].join(' ').toLocaleLowerCase('de').includes(search))).sort((a, b) => {
+  return figures.filter(f => (!status || f.status === status) && (!tag || f.tags.includes(tag)) && (!search || (f.title ?? '').toLocaleLowerCase('de').includes(search))).sort((a, b) => {
     if (sort === 'name') return a.title.localeCompare(b.title, 'de');
     if (sort === 'status') return STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status) || a.title.localeCompare(b.title, 'de');
     return b.createdAt - a.createdAt;
