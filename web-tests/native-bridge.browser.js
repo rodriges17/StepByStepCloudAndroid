@@ -49,7 +49,8 @@ test('native repository shares existing PWA figures, preserves edits and checks 
  videos=await rpc(page,'add',{token:d.token,url:origin+'/fixture.mp4',name:'viertes',type:'video/mp4',duration:1,keep:retain});
  assert.deepEqual(videos.map(v=>v.name),['Erstes umbenannt','Original','viertes']);
  const f=await rpc(page,'save',{token:d.token,title:'Turn',description:'Zählzeit',status:'Sitzt',tags:['Anfänger'],videos});
- assert.equal((await rpc(page,'list',{query:'zählzeit',tag:'Anfänger',status:'Sitzt'})).length,1);
+ assert.deepEqual((await rpc(page,'list',{query:'URN',tag:'Anfänger',status:'Sitzt'})).map(figure=>figure.id),[f.id]);
+ assert.equal((await rpc(page,'list',{query:'zählzeit',tag:'Anfänger',status:'Sitzt'})).length,0);
  const media=await rpc(page,'media',{id:f.id,video:f.videoIds[0]});const bytes=await page.evaluate(t=>NativeMedia.data.get(t).map(b=>Array.from(atob(b),c=>c.charCodeAt(0))).flat(),media.token);assert.deepEqual(Buffer.from(bytes),await readFile(new URL('./fixtures/video.mp4',import.meta.url)));
  await page.reload();await page.waitForFunction(()=>window.nativeReady);assert.equal((await rpc(page,'list'))[0].videoIds.length,3);
  }finally{await context.close();}});
