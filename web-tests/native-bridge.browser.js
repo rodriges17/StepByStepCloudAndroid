@@ -1078,3 +1078,37 @@ test('Android Cloud shows cached thumbnails immediately when navigating back wit
   await page.evaluate(()=>cachedPosterView.dispose());
  }finally{await context.close();}
 });
+
+test('figure menu consumes an outside tap and Android Back before navigation', async () => {
+  const { page, context } = await setup({ hasTouch: true });
+  try {
+    await create(page);
+    await page.reload();
+    const options = page.getByRole('button', { name: 'Optionen für Drehung' });
+    const item = page.getByRole('button', { name: 'Bearbeiten', exact: true });
+    await options.tap();
+    await item.waitFor();
+    await page.locator('#infoButton').tap();
+    await item.waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('#infoDialog').isVisible(), false);
+    await page.locator('#infoButton').tap();
+    await page.locator('#infoDialog').waitFor();
+    await page.locator('#closeInfoTop').tap();
+
+    await page.evaluate(() => {
+      window.backAtHome = false;
+      NativeUI.home = () => { window.backAtHome = true; };
+    });
+    await options.tap();
+    await item.waitFor();
+    await page.evaluate(() => AndroidAppUI.back());
+    await item.waitFor({ state: 'hidden' });
+    assert.equal(await options.getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.evaluate(() => window.backAtHome), false);
+
+    await page.evaluate(() => AndroidAppUI.back());
+    assert.equal(await page.evaluate(() => window.backAtHome), true);
+  } finally {
+    await context.close();
+  }
+});

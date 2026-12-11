@@ -5,7 +5,7 @@ import { mountTagPicker } from './tag-picker.js';
 import { createFigureEditSession } from './figure-edit-session.js';
 import { cloudLocalIndex } from './cloud-local.js';
 import { createLocalCardsView, tagIcon } from './figure-card.js';
-const APP_VERSION = '2026-10-31-player-gestures-v1';
+const APP_VERSION = '2026-12-11-figure-menu-v1';
 import { createOverviewLoader } from './overview-loader.js';
 import { retireAndroidShellCaches } from './android-shell-cleanup.js';
 import { initBackup } from './backup-ui.js';
@@ -184,7 +184,16 @@ $('search').addEventListener('keydown', event => {
   }
 });
 $('sort').addEventListener('change', renderOverview);
-document.addEventListener('click', event => { if (!event.target.closest('.card-menu,.card-options')) closeMenus(); });
+function consumeOutsideFigureMenuEvent(event) {
+  const menu = document.querySelector('.card-menu');
+  if (!menu || menu.contains(event.target)) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (event.type !== 'pointerdown') closeMenus();
+}
+for (const type of ['pointerdown', 'click', 'contextmenu']) {
+  document.addEventListener(type, consumeOutsideFigureMenuEvent, true);
+}
 $('tagsButton').onclick = () => {
   const tags = [...new Set(figures.flatMap(f => f.tags))].sort((a, b) => a.localeCompare(b, 'de'));
   const option = (label, tag) => {
