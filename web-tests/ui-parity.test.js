@@ -7,8 +7,8 @@ const hash = text => createHash('sha256').update(text).digest('hex');
 test('Android uses the original SalsaAppCloud layout and stylesheet', async () => {
  const root = new URL('../app/src/main/assets/', import.meta.url);
  const html = await readFile(new URL('index.html', root), 'utf8');
- assert.equal(hash(html.slice(html.indexOf('<body>'))), 'e15c23fc8a22778cb75c2576b9c8a79a09ceec26a02ac9845feb0cc67e2c81c2');
- assert.equal(hash(await readFile(new URL('styles.css', root))), 'bb1477ef10e6faf1a4b1b1d7ec3774eb1e6a194ef33cd56c4e636ad6bfb54cfb');
+ assert.equal(hash(html.slice(html.indexOf('<body>'))), 'a7222cfca6ba56dbb6df519ed27e879054173199d2e4c88138628ccaf1efea97');
+ assert.equal(hash(await readFile(new URL('styles.css', root))), '409b5bdb686635c15b5b7d21557576c6685e141e94f5b8335dbc8fa20f0d1130');
  const manifest = await readFile(new URL('../app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
  assert.match(manifest, /name=".CloudUiActivity" android:exported="true"/);
 });

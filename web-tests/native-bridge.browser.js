@@ -6,6 +6,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const {chromium}=process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright'):require('playwright');
 const assets=new URL('../app/src/main/assets/',import.meta.url);
+const apkVersion = '0.7.110-' + 'a'.repeat(60);
 let browser,server,origin;
 before(async()=>{
  server=createServer(async(req,res)=>{try{const path=decodeURI(req.url.split('?')[0]);const file=path==='/fixture.mp4'?new URL('./fixtures/video.mp4',import.meta.url):path==='/assets/old-upgrade-sw.js'?new URL('./fixtures/old-upgrade-sw.js',import.meta.url):new URL('.'+(path.startsWith('/assets/')?path.slice(7):path),assets);const data=await readFile(file);const type=path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':path.endsWith('.mp4')?'video/mp4':path.endsWith('.png')?'image/png':'text/html';res.writeHead(200,{'Content-Type':type});res.end(data);}catch{res.writeHead(404);res.end();}}).listen(0,'127.0.0.1');
@@ -13,10 +14,10 @@ before(async()=>{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,headless:true,args:['--no-sandbox']});
 });
 after(async()=>{await browser?.close();await new Promise(r=>server?.close(r));});
-async function setup(contextOptions={}){const context=await browser.newContext(contextOptions);const page=await context.newPage();await page.addInitScript(()=>{
+async function setup(contextOptions={}){const context=await browser.newContext(contextOptions);const page=await context.newPage();await page.addInitScript(apkVersion=>{
  window.nativeReady=false;window.replies=new Map();window.NativeUI={ready(){window.nativeReady=true;},result(id,json){const reply=window.replies.get(id);if(reply){window.replies.delete(id);reply(JSON.parse(json));}},progress(){},home(){}};
  window.NativeMedia={data:new Map(),begin(){const t=crypto.randomUUID();this.data.set(t,[]);return t;},chunk(t,b){this.data.get(t).push(b);return true;},finish(){return true;},abort(t){this.data.delete(t);}};
- window.AndroidPlatform={rotate(){},keepAwake(){},fullscreen(){}};
+ window.AndroidPlatform={versionName(){return apkVersion;},rotate(){},keepAwake(){},fullscreen(){}};
  window.AndroidDownloads={parts:[],start(name){this.name=name;this.parts=[];return true;},chunk(b){this.parts.push(b);return true;},finish(type){this.type=type;return true;},abort(){}};
  const fs=JSON.parse(localStorage.getItem('mock-native-fs')||'{"files":{},"dirs":[""]}');
  const save=()=>localStorage.setItem('mock-native-fs',JSON.stringify(fs));
@@ -29,7 +30,7 @@ async function setup(contextOptions={}){const context=await browser.newContext(c
  const cacheKeys=caches.keys.bind(caches);window.pendingShellCleanup=[];
  caches.keys=async()=>{if(localStorage.getItem('hold-shell-cleanup')==='yes')await new Promise(resolve=>window.pendingShellCleanup.push(resolve));return cacheKeys();};
  const fetchOriginal=window.fetch.bind(window);window.fetch=async(input,options)=>{const u=String(input);if(u.startsWith('https://appassets.androidplatform.net/mock/')){if(decodeURIComponent(u).endsWith('/library.json')&&window.holdLibraryReads)await new Promise(resolve=>window.pendingLibraryReads.push(resolve));const f=fs.files[decodeURIComponent(u.split('/mock/')[1])];return new Response(f?decode(f.data):null,{status:f?200:404,headers:{'Content-Type':'application/octet-stream'}});}return fetchOriginal(input,options);};
- });await page.goto(origin+'/index.html');await page.waitForFunction(()=>window.nativeReady);return{context,page};}
+ }, apkVersion);await page.goto(origin+'/index.html');await page.waitForFunction(()=>window.nativeReady);return{context,page};}
 async function rpc(page,op,args={}){const reply=await page.evaluate(({op,args})=>new Promise(resolve=>{const id=Math.floor(Math.random()*1e9);window.replies.set(id,resolve);NativeModel.request(id,op,args);}),{op,args});if(reply.error)throw Error(reply.error);return reply.value;}
 async function loginAndConfirm(page,link){
  const pending=rpc(page,'login',{link});pending.catch(()=>{});
@@ -145,6 +146,20 @@ test('Cloud UI receives shared videos in the original editor and Android back pr
  await page.evaluate(()=>AndroidAppUI.back());
  await page.waitForFunction(()=>document.querySelector('#confirmDialog')?.open);
  assert.match(await page.locator('#confirmDialog').innerText(),/Änderungen verwerfen/);
+ }finally{await context.close();}
+});
+
+test('Android displays the complete APK version in the last settings card on a narrow screen', async () => {
+ const {page,context}=await setup({viewport:{width:320,height:600}});
+ try {
+  await page.locator('#infoButton').click();
+  const settings=page.locator('#infoDialog');
+  await settings.evaluate(dialog=>{dialog.scrollTop=dialog.scrollHeight;});
+  assert.equal(await settings.getByRole('heading',{name:'Version',exact:true}).count(),1);
+  assert.equal(await settings.getByRole('heading',{level:3}).last().innerText(),'Version');
+  const version=settings.getByText(apkVersion,{exact:true});
+  assert.equal(await version.count(),1);
+  assert.equal(await version.evaluate(element=>element.scrollWidth===element.clientWidth),true);
  }finally{await context.close();}
 });
 

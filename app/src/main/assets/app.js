@@ -794,7 +794,7 @@ $('packageFile').onchange = async () => {
 initBackup({ confirm: confirmAction, changed, refresh });
 
 // Register interaction handlers before storage recovery, which may wait for another tab.
-$('appVersion').textContent = `Version ${APP_VERSION}`;
+$('appVersion').textContent = window.AndroidPlatform?.versionName?.() || APP_VERSION;
 document.documentElement.dataset.appVersion = APP_VERSION;
 if ('serviceWorker' in navigator && !window.AndroidPlatform) {
   let controlled = !!navigator.serviceWorker.controller;

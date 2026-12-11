@@ -140,7 +140,7 @@ class CloudUiTest {
             await(scenario, "!!window.AndroidAppUI")
             @Suppress("DEPRECATION")
             val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
-            assertEquals(JSONObject.quote("Step by Step · Android $version"), js(scenario, "document.querySelector('#appVersion').textContent"))
+            assertEquals(JSONObject.quote(version), js(scenario, "document.querySelector('#appVersion').textContent"))
             assertEquals(
                 "true",
                 js(
